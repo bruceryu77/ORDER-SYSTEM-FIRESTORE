@@ -110,6 +110,7 @@
       background: #eee;
     }
     .muted { color: #6b6458; font-size: 0.85rem; }
+    .out-of-stock { color: #d32f2f; font-weight: 800; }
     .hidden { display: none !important; }
     .topbar { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; }
     .btns { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -610,7 +611,7 @@
         <div class="item">
           <div>
             <strong>${escapeHtml(p.name || "")}</strong>
-            <div class="muted">${escapeHtml(p.brand || "")} · cost $${Number(p.cost || 0).toFixed(2)} · price $${Number(p.price || 0).toFixed(2)} · stock ${Number(p.stock || 0)}${p.upc ? ` · UPC ${escapeHtml(String(p.upc))}` : ""}</div>
+            <div class="muted">${escapeHtml(p.brand || "")} · cost $${Number(p.cost || 0).toFixed(2)} · price $${Number(p.price || 0).toFixed(2)} · ${Number(p.stock || 0) <= 0 ? `<span class="out-of-stock">Out of stock</span>` : `stock ${Number(p.stock || 0)}`}${p.upc ? ` · UPC ${escapeHtml(String(p.upc))}` : ""}</div>
           </div>
           <div class="btns">
             <button type="button" class="secondary" data-edit="${escapeHtml(p.id)}">Edit</button>

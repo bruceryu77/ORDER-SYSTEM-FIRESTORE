@@ -276,7 +276,7 @@
     .cost { font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; line-height: 1.35; }
     .price { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; line-height: 1.35; }
     .stock { font-variant-numeric: tabular-nums; color: var(--muted); line-height: 1.35; }
-    .stock.out { color: var(--warn); font-weight: 600; }
+    .stock.out { color: #d32f2f; font-weight: 800; }
     .qty-cell {
       white-space: nowrap;
     }
@@ -927,7 +927,7 @@
       min-width: 0;
       overflow-wrap: anywhere;
     }
-    .scan-product-meta dd.out { color: var(--warn); }
+    .scan-product-meta dd.out { color: #d32f2f; font-weight: 800; }
     .scan-in-cart-note {
       display: none;
       margin: 0;
@@ -1467,7 +1467,7 @@
           </td>
           <td class="cost mobile-detail" data-label="Cost">${money(p.cost)}</td>
           <td class="price mobile-detail" data-label="Price">${money(p.price)}</td>
-          <td class="stock mobile-detail ${stockClass}" data-label="Stock">${p.stock <= 0 ? "0 (Out of stock)" : p.stock}</td>
+          <td class="stock mobile-detail ${stockClass}" data-label="Stock">${p.stock <= 0 ? "Out of stock" : p.stock}</td>
           <td class="qty-cell">
             <div class="qty-stepper" data-key="${safeKey}">
               <button type="button" class="cart-btn minus" data-action="minus" aria-label="Decrease quantity">−</button>
@@ -1954,7 +1954,7 @@
       els.scanProductCost.textContent = money(product.cost);
       const stockEl = els.scanProductStock;
       if (product.stock <= 0) {
-        stockEl.textContent = "0 (Out of stock)";
+        stockEl.textContent = "Out of stock";
         stockEl.classList.add("out");
       } else {
         stockEl.textContent = String(product.stock);
