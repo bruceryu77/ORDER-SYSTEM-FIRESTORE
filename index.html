@@ -777,6 +777,53 @@
       padding: 16px;
     }
     .sheet-backdrop.open { display: grid; }
+    .btn-add-item {
+      width: 100%;
+      margin-top: 4px;
+      padding: 12px 14px;
+      font-size: 1rem;
+    }
+    #addItemSheet input[type="text"],
+    #addItemSheet input[type="email"],
+    #addItemSheet input[type="password"] {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font: inherit;
+      color: var(--ink);
+      box-sizing: border-box;
+    }
+    #addItemSheet form { display: grid; gap: 12px; margin: 0; }
+    #addItemSheet [hidden] { display: none !important; }
+    .add-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .upc-row { display: flex; gap: 8px; }
+    .upc-row input { flex: 1; min-width: 0; }
+    .upc-row button { flex: 0 0 auto; }
+    .add-error { min-height: 1.2em; margin: 0; color: var(--warn); font-weight: 600; font-size: 0.92rem; }
+    .add-admin-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .btn-edit-item {
+      margin-top: 6px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      background: #efe8dc;
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+    .btn-delete-item {
+      background: #f6e3df;
+      color: var(--warn);
+      border: 1px solid #e8c4bb;
+    }
+    .add-admin-line span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .sheet {
       width: min(560px, 100%);
       background: #fffdf9;
@@ -1062,6 +1109,7 @@
           <select id="brandSelect" class="brand-select" aria-label="Brand">
             <option value="">Select brand</option>
           </select>
+          <button type="button" class="btn-secondary btn-add-item" id="btnOpenAddItem">+ Add Item</button>
         </div>
 
         <div class="catalog" id="catalog">
@@ -1121,6 +1169,10 @@
             <dd id="scanProductUpc">—</dd>
           </div>
           <div>
+            <dt>Cost</dt>
+            <dd id="scanProductCost">—</dd>
+          </div>
+          <div>
             <dt>Stock</dt>
             <dd id="scanProductStock">—</dd>
           </div>
@@ -1135,6 +1187,68 @@
         <button type="button" class="btn-primary" id="btnAddScanToCart">Add to Cart</button>
         <button type="button" class="btn-secondary" id="btnCancelScanProduct">Cancel</button>
       </div>
+    </div>
+  </div>
+
+  <div class="sheet-backdrop" id="addItemSheet" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-labelledby="addItemTitle">
+      <div class="topbar" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <h3 id="addItemTitle" style="margin:0;">Add Item</h3>
+        <button type="button" class="btn-secondary btn-sm" id="btnCloseAddItem">Close</button>
+      </div>
+
+      <div id="addLoginBox">
+        <p class="note" style="margin:0 0 10px;">상품 추가는 관리자만 할 수 있습니다. 관리자 계정으로 로그인하세요.</p>
+        <form id="adminLoginForm">
+          <label class="field"><span>Email</span>
+            <input type="email" id="adminEmail" autocomplete="username" />
+          </label>
+          <label class="field"><span>Password</span>
+            <input type="password" id="adminPassword" autocomplete="current-password" />
+          </label>
+          <p class="add-error" id="addLoginError"></p>
+          <div class="btns">
+            <button type="submit" class="btn-primary full" id="btnAdminLogin">Login</button>
+          </div>
+        </form>
+      </div>
+
+      <form id="addItemForm" hidden>
+        <div class="add-admin-line">
+          <span id="addAdminLabel"></span>
+          <button type="button" class="btn-secondary btn-sm" id="btnAdminLogout">Logout</button>
+        </div>
+        <label class="field"><span>Barcode (UPC)</span>
+          <div class="upc-row">
+            <input type="text" id="addUpc" inputmode="numeric" autocomplete="off" />
+            <button type="button" class="btn-secondary" id="btnScanAddUpc">스캔</button>
+          </div>
+        </label>
+        <label class="field"><span>Product Name *</span>
+          <input type="text" id="addName" autocomplete="off" required />
+        </label>
+        <label class="field"><span>Brand</span>
+          <input type="text" id="addBrand" list="brandList" autocomplete="off" placeholder="비우면 상품명 첫 단어" />
+        </label>
+        <datalist id="brandList"></datalist>
+        <div class="add-grid">
+          <label class="field"><span>Cost</span>
+            <input type="text" id="addCost" inputmode="decimal" autocomplete="off" placeholder="0.00" />
+          </label>
+          <label class="field"><span>Price *</span>
+            <input type="text" id="addPrice" inputmode="decimal" autocomplete="off" placeholder="0.00" required />
+          </label>
+          <label class="field"><span>Stock</span>
+            <input type="text" id="addStock" inputmode="numeric" autocomplete="off" placeholder="0" />
+          </label>
+        </div>
+        <p class="add-error" id="addItemError"></p>
+        <div class="btns">
+          <button type="submit" class="btn-primary" id="btnSaveItem">Save</button>
+          <button type="button" class="btn-secondary" id="btnCancelAddItem">Cancel</button>
+          <button type="button" class="btn-delete-item full" id="btnDeleteItem" hidden>Delete</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1165,6 +1279,10 @@
   <input type="file" id="galleryImageInput" accept="image/*" style="display:none;" />
 
   <script src="https://unpkg.com/@zxing/library@0.20.0"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
   <script src="products.js"></script>
   <script>
     const DRAFT_KEY = "amor-order-draft-v2";
@@ -1195,6 +1313,7 @@
       scanProductSheet: document.getElementById("scanProductSheet"),
       scanProductName: document.getElementById("scanProductName"),
       scanProductUpc: document.getElementById("scanProductUpc"),
+      scanProductCost: document.getElementById("scanProductCost"),
       scanProductStock: document.getElementById("scanProductStock"),
       scanInCartNote: document.getElementById("scanInCartNote"),
       scanOrderQty: document.getElementById("scanOrderQty"),
@@ -1204,6 +1323,12 @@
     };
 
     let pendingScanProduct = null;
+    let addedProducts = []; // items added in the app (Firestore)
+    let fbAuth = null;
+    let fbDb = null;
+    let scanTarget = "search"; // "search" | "addUpc"
+    let adminMode = false; // signed in as admin (shows Edit on added items)
+    let editingDocId = null; // Firestore doc being edited in the Add Item sheet
 
     // Camera scan state
     let codeReader = null;
@@ -1345,7 +1470,7 @@
     /* ---------- Catalog (products.js) ---------- */
 
     function loadProducts() {
-      const list = (window.PRODUCTS || [])
+      const list = [...(window.PRODUCTS || []), ...addedProducts]
         .map((d, index) => {
           const name = String(d.name || "").trim();
           if (!name) return null;
@@ -1359,6 +1484,7 @@
             stock: Number(d.stock) || 0,
             imageUrl: String(d.imageUrl || "").trim(),
             upc: String(d.upc || "").trim(), // used for scan search only; not shown in UI/order text
+            docId: String(d.docId || ""), // set only for items added in the app (Firestore)
             sortOrder: index
           };
         })
@@ -1446,6 +1572,7 @@
                 onerror="onThumbError(this)" />` : `<span class="thumb" hidden></span>`}
               <div class="item-text">
                 <div class="name">${escapeHtml(p.name)}</div>
+                ${adminMode && p.docId ? `<button type="button" class="btn-edit-item" data-doc="${escapeHtml(p.docId)}">✎ Edit</button>` : ""}
               </div>
             </div>
           </td>
@@ -1751,6 +1878,12 @@
     });
 
     els.catalog.addEventListener("click", (e) => {
+      const editBtn = e.target.closest("button.btn-edit-item[data-doc]");
+      if (editBtn && els.catalog.contains(editBtn)) {
+        e.preventDefault();
+        openAddItemSheet(editBtn.getAttribute("data-doc"));
+        return;
+      }
       const btn = e.target.closest("button.cart-btn[data-action]");
       if (!btn || !els.catalog.contains(btn)) return;
       e.preventDefault();
@@ -1818,7 +1951,10 @@
     });
 
     if (els.btnScanSearch) {
-      els.btnScanSearch.addEventListener("click", () => startCameraScan());
+      els.btnScanSearch.addEventListener("click", () => {
+        scanTarget = "search";
+        startCameraScan();
+      });
     }
     if (els.btnCloseScanProduct) {
       els.btnCloseScanProduct.addEventListener("click", closeScanProductSheet);
@@ -1935,6 +2071,7 @@
       const existingQty = Number(state.qtys[key]) || 0;
       els.scanProductName.textContent = product.name || "—";
       els.scanProductUpc.textContent = product.upc || "—";
+      els.scanProductCost.textContent = money(product.cost);
       const stockEl = els.scanProductStock;
       if (product.stock <= 0) {
         stockEl.textContent = "0 (Out of stock)";
@@ -2137,6 +2274,7 @@
 
     function handleScanSuccess(trimmedText, result) {
       if (isProcessingScan) return;
+      const target = scanTarget;
       const now = Date.now();
       if (trimmedText === lastScannedCode && (now - lastScanTime) < scanDebounceTime) return;
       if (!isValidBarcode(trimmedText)) return;
@@ -2151,7 +2289,12 @@
       if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
       setTimeout(() => {
         stopCameraScan();
-        applyScannedSearch(trimmedText);
+        if (target === "addUpc") {
+          els.addUpc.value = normalizeUpc(trimmedText);
+          els.addName.focus();
+        } else {
+          applyScannedSearch(trimmedText);
+        }
         isProcessingScan = false;
       }, 400);
     }
@@ -2318,8 +2461,266 @@
       }
     }
 
+    /* ---------- Add Item (Firebase) ---------- */
+
+    Object.assign(els, {
+      addItemSheet: document.getElementById("addItemSheet"),
+      addLoginBox: document.getElementById("addLoginBox"),
+      adminLoginForm: document.getElementById("adminLoginForm"),
+      adminEmail: document.getElementById("adminEmail"),
+      adminPassword: document.getElementById("adminPassword"),
+      addLoginError: document.getElementById("addLoginError"),
+      btnAdminLogin: document.getElementById("btnAdminLogin"),
+      addItemForm: document.getElementById("addItemForm"),
+      addAdminLabel: document.getElementById("addAdminLabel"),
+      addUpc: document.getElementById("addUpc"),
+      addName: document.getElementById("addName"),
+      addBrand: document.getElementById("addBrand"),
+      addCost: document.getElementById("addCost"),
+      addPrice: document.getElementById("addPrice"),
+      addStock: document.getElementById("addStock"),
+      addItemError: document.getElementById("addItemError"),
+      btnSaveItem: document.getElementById("btnSaveItem"),
+      btnDeleteItem: document.getElementById("btnDeleteItem"),
+      addItemTitle: document.getElementById("addItemTitle"),
+      brandList: document.getElementById("brandList")
+    });
+
+    function isAdminUser(user) {
+      const email = String((user && user.email) || "").trim().toLowerCase();
+      const list = (window.FIREBASE_ADMIN_EMAILS || []).map((e) => String(e).trim().toLowerCase());
+      return Boolean(email && list.includes(email));
+    }
+
+    function firebaseErrorMessage(err) {
+      const code = err && err.code;
+      if (code === "auth/invalid-email") return "이메일 형식이 올바르지 않습니다.";
+      if (code === "auth/user-not-found" || code === "auth/wrong-password" || code === "auth/invalid-credential") {
+        return "이메일 또는 비밀번호가 올바르지 않습니다.";
+      }
+      if (code === "auth/too-many-requests") return "시도가 너무 많습니다. 잠시 후 다시 시도하세요.";
+      if (code === "auth/network-request-failed" || code === "unavailable") return "네트워크 오류입니다. 인터넷 연결을 확인하세요.";
+      if (code === "permission-denied") return "저장 권한이 없습니다. Firebase Console에서 firestore.rules 를 Publish 했는지 확인하세요.";
+      return (err && err.message) || "오류가 발생했습니다.";
+    }
+
+    function updateAddSheetAuth(user) {
+      const admin = isAdminUser(user);
+      els.addLoginBox.hidden = admin;
+      els.addItemForm.hidden = !admin;
+      els.addAdminLabel.textContent = admin ? `관리자: ${user.email}` : "";
+      if (admin !== adminMode) {
+        adminMode = admin;
+        renderCatalog();
+      }
+      if (user && !admin) {
+        els.addLoginError.textContent = "이 계정은 상품 추가 권한이 없습니다.";
+        fbAuth.signOut().catch(() => {});
+      }
+    }
+
+    function parseNumber(v) {
+      const t = String(v || "").replace(/[$,\s]/g, "");
+      if (t === "") return 0;
+      const n = Number(t);
+      return Number.isFinite(n) ? n : NaN;
+    }
+
+    function resetAddForm() {
+      els.addItemForm.reset();
+      els.addItemError.textContent = "";
+    }
+
+    function addedCollection() {
+      return fbDb.collection(window.ADDED_PRODUCTS_COLLECTION || "addedProducts");
+    }
+
+    function fillAddForm(p) {
+      els.addUpc.value = p.upc || "";
+      els.addName.value = p.name || "";
+      els.addBrand.value = p.brand || "";
+      els.addCost.value = p.cost ? String(p.cost) : "";
+      els.addPrice.value = p.price != null ? String(p.price) : "";
+      els.addStock.value = p.stock ? String(p.stock) : "";
+    }
+
+    function openAddItemSheet(docId) {
+      if (!fbAuth || !fbDb) {
+        toast("Firebase를 불러오지 못했습니다. 인터넷 연결을 확인하세요.");
+        return;
+      }
+      const editing = typeof docId === "string" && docId ? products.find((p) => p.docId === docId) : null;
+      if (docId && !editing) {
+        toast("상품을 찾을 수 없습니다.");
+        return;
+      }
+      if (editing) {
+        resetAddForm();
+        fillAddForm(editing);
+      } else if (editingDocId) {
+        resetAddForm(); // leaving edit mode: start a blank form
+      }
+      editingDocId = editing ? editing.docId : null;
+      els.addItemTitle.textContent = editing ? "Edit Item" : "Add Item";
+      els.btnDeleteItem.hidden = !editing;
+      els.brandList.innerHTML = brands.map((b) => `<option value="${escapeHtml(b)}"></option>`).join("");
+      els.addLoginError.textContent = "";
+      els.addItemError.textContent = "";
+      updateAddSheetAuth(fbAuth.currentUser);
+      els.addItemSheet.classList.add("open");
+      els.addItemSheet.setAttribute("aria-hidden", "false");
+      setTimeout(() => {
+        try { (els.addItemForm.hidden ? els.adminEmail : els.addUpc).focus(); } catch (_) { /* ignore */ }
+      }, 80);
+    }
+
+    function closeAddItemSheet() {
+      els.addItemSheet.classList.remove("open");
+      els.addItemSheet.setAttribute("aria-hidden", "true");
+    }
+
+    async function saveNewItem() {
+      els.addItemError.textContent = "";
+      const upc = normalizeUpc(els.addUpc.value);
+      const name = els.addName.value.trim().replace(/\s+/g, " ");
+      const brand = (els.addBrand.value.trim() || name.split(/\s+/)[0] || "").toUpperCase();
+      const cost = parseNumber(els.addCost.value);
+      const price = parseNumber(els.addPrice.value);
+      const stock = parseNumber(els.addStock.value);
+      if (!name) return (els.addItemError.textContent = "Product Name 을 입력하세요.");
+      if (!els.addPrice.value.trim() || Number.isNaN(price) || price < 0) return (els.addItemError.textContent = "Price 를 숫자로 입력하세요.");
+      if (Number.isNaN(cost) || cost < 0) return (els.addItemError.textContent = "Cost 를 숫자로 입력하세요.");
+      if (Number.isNaN(stock) || stock < 0 || !Number.isInteger(stock)) return (els.addItemError.textContent = "Stock 은 0 이상의 정수로 입력하세요.");
+      if (upc) {
+        const dup = products.find((p) => normalizeUpc(p.upc) === upc && (!editingDocId || p.docId !== editingDocId));
+        if (dup && !confirm(`같은 바코드 상품이 이미 있습니다:\n${dup.name}\n\n그래도 추가할까요?`)) return;
+      }
+      els.btnSaveItem.disabled = true;
+      const userEmail = (fbAuth.currentUser && fbAuth.currentUser.email) || "";
+      try {
+        if (editingDocId) {
+          const before = products.find((p) => p.docId === editingDocId);
+          await addedCollection().doc(editingDocId).update({
+            upc, name, brand, cost, price, stock,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+            updatedBy: userEmail
+          });
+          // Keep the cart quantity if the item's name/brand (cart key) changed
+          if (before) {
+            const oldKey = productKey(before);
+            const newKey = productKey({ brand, name });
+            if (oldKey !== newKey && state.qtys[oldKey]) {
+              state.qtys[newKey] = state.qtys[oldKey];
+              delete state.qtys[oldKey];
+            }
+          }
+          toast(`수정되었습니다: ${name}`);
+        } else {
+          await addedCollection().add({
+            upc, name, brand, cost, price, stock,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            createdBy: userEmail
+          });
+          toast(`추가되었습니다: ${name}`);
+        }
+        editingDocId = null;
+        resetAddForm();
+        closeAddItemSheet();
+        state.brand = brand;
+        els.search.value = "";
+        refresh();
+      } catch (err) {
+        console.error(err);
+        els.addItemError.textContent = firebaseErrorMessage(err);
+      } finally {
+        els.btnSaveItem.disabled = false;
+      }
+    }
+
+    async function deleteEditingItem() {
+      if (!editingDocId) return;
+      const item = products.find((p) => p.docId === editingDocId);
+      const label = item ? item.name : "이 상품";
+      if (!confirm(`삭제할까요?\n${label}\n\n삭제하면 되돌릴 수 없습니다.`)) return;
+      els.addItemError.textContent = "";
+      els.btnDeleteItem.disabled = true;
+      try {
+        await addedCollection().doc(editingDocId).delete();
+        if (item) delete state.qtys[productKey(item)];
+        editingDocId = null;
+        resetAddForm();
+        closeAddItemSheet();
+        refresh();
+        toast(`삭제되었습니다: ${label}`);
+      } catch (err) {
+        console.error(err);
+        els.addItemError.textContent = firebaseErrorMessage(err);
+      } finally {
+        els.btnDeleteItem.disabled = false;
+      }
+    }
+
+    function initFirebase() {
+      const cfg = window.FIREBASE_CONFIG;
+      if (!window.firebase || !cfg || !cfg.apiKey) {
+        console.warn("Firebase not available; Add Item disabled");
+        return;
+      }
+      try {
+        firebase.initializeApp(cfg);
+        fbAuth = firebase.auth();
+        fbDb = firebase.firestore();
+      } catch (err) {
+        console.error(err);
+        fbAuth = fbDb = null;
+        return;
+      }
+      fbAuth.onAuthStateChanged((user) => updateAddSheetAuth(user));
+      fbDb.collection(window.ADDED_PRODUCTS_COLLECTION || "addedProducts").onSnapshot(
+        (snap) => {
+          addedProducts = snap.docs.map((doc) => ({ ...doc.data(), docId: doc.id }));
+          loadCatalog();
+        },
+        (err) => console.warn("Could not load added items", err)
+      );
+    }
+
+    document.getElementById("btnOpenAddItem").addEventListener("click", () => openAddItemSheet());
+    els.btnDeleteItem.addEventListener("click", deleteEditingItem);
+    document.getElementById("btnCloseAddItem").addEventListener("click", closeAddItemSheet);
+    document.getElementById("btnCancelAddItem").addEventListener("click", closeAddItemSheet);
+    els.addItemSheet.addEventListener("click", (e) => {
+      if (e.target === els.addItemSheet) closeAddItemSheet();
+    });
+    els.adminLoginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      els.addLoginError.textContent = "";
+      els.btnAdminLogin.disabled = true;
+      try {
+        await fbAuth.signInWithEmailAndPassword(els.adminEmail.value.trim(), els.adminPassword.value);
+        els.adminPassword.value = "";
+        setTimeout(() => { try { els.addUpc.focus(); } catch (_) { /* ignore */ } }, 80);
+      } catch (err) {
+        els.addLoginError.textContent = firebaseErrorMessage(err);
+      } finally {
+        els.btnAdminLogin.disabled = false;
+      }
+    });
+    document.getElementById("btnAdminLogout").addEventListener("click", () => {
+      fbAuth.signOut().catch((err) => toast(firebaseErrorMessage(err)));
+    });
+    els.addItemForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      saveNewItem();
+    });
+    document.getElementById("btnScanAddUpc").addEventListener("click", () => {
+      scanTarget = "addUpc";
+      startCameraScan();
+    });
+
     loadDraft();
     loadCatalog();
+    initFirebase();
   </script>
 </body>
 </html>
