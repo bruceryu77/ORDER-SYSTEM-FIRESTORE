@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Product Order · Firestore</title>
+  <title>Product Order</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&display=swap" rel="stylesheet" />
@@ -604,123 +604,8 @@
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     .app-shell.hidden { display: none !important; }
-    .auth-gate {
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 24px 16px;
-    }
-    .auth-gate.hidden { display: none !important; }
-    .auth-card {
-      width: min(420px, 100%);
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      box-shadow: var(--shadow);
-      padding: 28px 22px 22px;
-      display: grid;
-      gap: 14px;
-    }
-    .auth-card .eyebrow {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--ink);
-      margin-bottom: 0;
-    }
-    .auth-card h1 {
-      font-size: clamp(2.2rem, 7vw, 2.8rem);
-      margin: 0;
-    }
-    .auth-card .auth-sub {
-      margin: 0;
-      color: var(--ink);
-      font-size: 1.05rem;
-      line-height: 1.5;
-      font-weight: 600;
-    }
-    .auth-card label.field span {
-      font-size: 1rem;
-      font-weight: 800;
-      color: var(--ink);
-      letter-spacing: 0.02em;
-      text-transform: none;
-    }
-    .auth-card input[type="email"],
-    .auth-card input[type="password"] {
-      width: 100%;
-      border: 1px solid var(--line);
-      background: #fff;
-      border-radius: 10px;
-      padding: 14px 14px;
-      font: inherit;
-      font-size: 1.1rem;
-      color: var(--ink);
-      box-sizing: border-box;
-    }
-    .auth-card .btns button {
-      padding: 14px 16px;
-      font-size: 1.1rem;
-      font-weight: 700;
-    }
-    .auth-card .note {
-      font-size: 0.98rem;
-      font-weight: 600;
-      color: var(--ink);
-    }
-    .auth-error {
-      min-height: 1.2em;
-      margin: 0;
-      color: var(--warn);
-      font-size: 1rem;
-      font-weight: 600;
-    }
-    .auth-meta {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      align-items: center;
-      flex-wrap: wrap;
-      margin-top: 8px;
-    }
-    .auth-user {
-      color: var(--muted);
-      font-size: 0.84rem;
-      max-width: 60vw;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      flex: 1;
-      min-width: 0;
-    }
-    #btnAdminLink.admin-link {
-      text-decoration: none;
-      align-items: center;
-      display: none;
-      background: var(--accent);
-      color: #f7faf8;
-      border: 1px solid var(--accent);
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      animation: adminPulse 1.6s ease-in-out infinite;
-    }
-    #btnAdminLink.admin-link:hover {
-      background: var(--accent-hover);
-      border-color: var(--accent-hover);
-      animation: none;
-      transform: scale(1.04);
-    }
-    @keyframes adminPulse {
-      0%, 100% {
-        transform: scale(1);
-        box-shadow: 0 0 0 0 rgba(15, 107, 76, 0.45);
-      }
-      50% {
-        transform: scale(1.06);
-        box-shadow: 0 0 0 8px rgba(15, 107, 76, 0);
-      }
-    }
 
-    /* Camera scan overlay (same as admin.html) */
+    /* Camera scan overlay */
     #cameraOverlay {
       position: fixed;
       inset: 0;
@@ -1040,6 +925,20 @@
       overflow-wrap: anywhere;
     }
     .scan-product-meta dd.out { color: var(--warn); }
+    .scan-in-cart-note {
+      display: none;
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #c5dfd2;
+      background: #e8f5ef;
+      color: #1f5a42;
+      font-size: 0.95rem;
+      font-weight: 800;
+      line-height: 1.35;
+      text-align: center;
+    }
+    .scan-in-cart-note.show { display: block; }
     #scanProductSheet .field {
       display: flex;
       align-items: center;
@@ -1119,7 +1018,7 @@
 
     @media print {
       body { background: #fff; }
-      .auth-gate, .app-shell, .toast, .sheet-backdrop, #cameraOverlay { display: none !important; }
+      .app-shell, .toast, .sheet-backdrop, #cameraOverlay { display: none !important; }
       .print-only {
         display: block !important;
         white-space: pre-wrap;
@@ -1131,34 +1030,9 @@
   </style>
 </head>
 <body>
-  <div class="auth-gate" id="authGate">
-    <div class="auth-card">
-      <div class="eyebrow">Member Login</div>
-      <h1>Product Order</h1>
-      <p class="auth-sub">회원 ID(이메일)와 비밀번호로 로그인한 뒤 주문할 수 있습니다.</p>
-      <label class="field"><span>ID (이메일)</span>
-        <input type="email" id="loginEmail" autocomplete="username" placeholder="member01@amor.local" />
-      </label>
-      <label class="field"><span>Password</span>
-        <input type="password" id="loginPassword" autocomplete="current-password" placeholder="••••••••" />
-      </label>
-      <p class="auth-error" id="authError"></p>
-      <div class="btns">
-        <button type="button" class="btn-primary" id="btnLogin" style="flex:1;">Login</button>
-        <button type="button" class="btn-secondary" id="btnSignup" style="flex:1; display:none;">Sign up</button>
-      </div>
-      <p class="note">계정이 없으면 관리자에게 요청하세요.</p>
-    </div>
-  </div>
-
-  <div class="wrap app-shell hidden" id="appShell">
+  <div class="wrap app-shell" id="appShell">
     <header>
       <h1>Product Order</h1>
-      <div class="auth-meta">
-        <div class="auth-user" id="authUserLabel"></div>
-        <a href="admin.html" id="btnAdminLink" class="btn-secondary btn-sm admin-link">Admin</a>
-        <button type="button" class="btn-secondary btn-sm" id="btnLogout">Logout</button>
-      </div>
     </header>
 
     <button type="button" class="btn-cart" id="btnCart">
@@ -1171,7 +1045,7 @@
         <div class="filters">
           <div class="status-line" id="statusLine">Ready</div>
           <p class="filter-label">Search product code / name (all brands)</p>
-          <input type="search" id="search" placeholder="e.g. Colorsilk, Black, Gel, Venus" autocomplete="off" />
+          <input type="search" id="search" placeholder="e.g. Cantu, Shampoo, Gel, Black" autocomplete="off" />
           <button type="button" class="btn-secondary btn-scan-search" id="btnScanSearch">
             <svg class="scan-barcode-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <rect x="2" y="4" width="2" height="16" fill="currentColor"/>
@@ -1251,6 +1125,7 @@
           </div>
         </dl>
       </div>
+      <p class="scan-in-cart-note" id="scanInCartNote" aria-live="polite"></p>
       <label class="field">
         <span>Order Qty</span>
         <input type="number" id="scanOrderQty" min="0" step="1" inputmode="numeric" value="1" />
@@ -1289,24 +1164,10 @@
   <input type="file" id="galleryImageInput" accept="image/*" style="display:none;" />
 
   <script src="https://unpkg.com/@zxing/library@0.20.0"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
-  <script src="firebase-config.js"></script>
-  <script src="config.js"></script>
+  <script src="products.js"></script>
   <script>
-    const CFG = window.APP_CONFIG || {};
-    const DRAFT_KEY = "tester-order-firestore-draft-v1";
-    const CACHE_KEY = "tester-order-firestore-cache-v1";
-    /** Skip network refresh if cache is newer than this (ms). Force reload always fetches. */
-    const CACHE_MAX_AGE_MS = 5 * 60 * 1000;
-    /** How often the open app re-checks Firestore (ms). */
-    const DATA_REFRESH_MS = 60 * 1000;
+    const DRAFT_KEY = "amor-order-draft-v2";
     const RESULT_LIMIT = 120;
-    const BRAND_ORDER = ["COLORSILK", "ECOCO", "FANTASIA", "GILLETTE", "YARDLEY"];
-    const UPDATE_MSG = "최신정보로 업데이트 중입니다";
-    const PRODUCTS_COLLECTION = CFG.PRODUCTS_COLLECTION || "products";
 
     let products = []; // flat list with brand
     let brands = [];
@@ -1328,34 +1189,22 @@
       cartBadge: document.getElementById("cartBadge"),
       storeNameField: document.getElementById("storeNameField"),
       printOrder: document.getElementById("printOrder"),
-      authGate: document.getElementById("authGate"),
       appShell: document.getElementById("appShell"),
-      authError: document.getElementById("authError"),
-      loginEmail: document.getElementById("loginEmail"),
-      loginPassword: document.getElementById("loginPassword"),
-      btnLogin: document.getElementById("btnLogin"),
-      btnSignup: document.getElementById("btnSignup"),
-      btnLogout: document.getElementById("btnLogout"),
-      authUserLabel: document.getElementById("authUserLabel"),
-      btnAdminLink: document.getElementById("btnAdminLink"),
       btnScanSearch: document.getElementById("btnScanSearch"),
       scanProductSheet: document.getElementById("scanProductSheet"),
       scanProductName: document.getElementById("scanProductName"),
       scanProductUpc: document.getElementById("scanProductUpc"),
       scanProductStock: document.getElementById("scanProductStock"),
+      scanInCartNote: document.getElementById("scanInCartNote"),
       scanOrderQty: document.getElementById("scanOrderQty"),
       btnAddScanToCart: document.getElementById("btnAddScanToCart"),
       btnCloseScanProduct: document.getElementById("btnCloseScanProduct"),
       btnCancelScanProduct: document.getElementById("btnCancelScanProduct")
     };
 
-    let appStarted = false;
-    let dataTimer = null;
-    let auth = null;
-    let db = null;
     let pendingScanProduct = null;
 
-    // Camera scan state (same as admin.html)
+    // Camera scan state
     let codeReader = null;
     let lastScannedCode = null;
     let lastScanTime = 0;
@@ -1484,7 +1333,7 @@
     function resolveImage(product) {
       const src = String(product.imageUrl || "").trim();
       if (!src) return null;
-      return { id: product.docId || "", src };
+      return { id: product.upc || "", src };
     }
 
     function onThumbError(img) {
@@ -1492,52 +1341,33 @@
     }
     window.onThumbError = onThumbError;
 
-    /* ---------- Firestore catalog ---------- */
+    /* ---------- Catalog (products.js) ---------- */
 
-    function docToProduct(doc, index) {
-      const d = doc.data() || {};
-      const name = String(d.name || "").trim();
-      if (!name) return null;
-      const brand = String(d.brand || "").trim() || brandOf(name) || name.split(/\s+/)[0].toUpperCase();
-      return {
-        id: index + 1,
-        docId: doc.id,
-        brand,
-        code: String(d.code || extractCode(name)),
-        name,
-        price: Number(d.price) || 0,
-        stock: Number(d.stock) || 0,
-        imageUrl: String(d.imageUrl || "").trim(),
-        upc: String(d.upc || "").trim(), // used for scan search only; not shown in UI/order text
-        sortOrder: Number(d.sortOrder) || index
-      };
-    }
-
-    async function loadProductsFromFirestore() {
-      if (!db) throw new Error("Firestore is not initialized");
-      const snap = await db.collection(PRODUCTS_COLLECTION).get();
-      const list = [];
-      snap.forEach((doc) => {
-        const p = docToProduct(doc, list.length);
-        if (p) list.push(p);
-      });
-      list.sort((a, b) => {
-        const brandCmp = a.brand.localeCompare(b.brand);
-        if (brandCmp) return brandCmp;
-        if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
-        return a.name.localeCompare(b.name);
-      });
-      // re-number display ids after sort
+    function loadProducts() {
+      const list = (window.PRODUCTS || [])
+        .map((d, index) => {
+          const name = String(d.name || "").trim();
+          if (!name) return null;
+          return {
+            id: index + 1,
+            brand: String(d.brand || "").trim() || name.split(/\s+/)[0].toUpperCase(),
+            code: String(d.code || extractCode(name)),
+            name,
+            price: Number(d.price) || 0,
+            stock: Number(d.stock) || 0,
+            imageUrl: String(d.imageUrl || "").trim(),
+            upc: String(d.upc || "").trim(), // used for scan search only; not shown in UI/order text
+            sortOrder: index
+          };
+        })
+        .filter(Boolean);
+      list.sort((a, b) => a.brand.localeCompare(b.brand) || a.name.localeCompare(b.name));
       list.forEach((p, i) => { p.id = i + 1; });
       return list;
     }
 
     function syncBrands() {
-      const present = new Set(products.map((p) => p.brand));
-      brands = BRAND_ORDER.filter((b) => present.has(b));
-      for (const b of present) {
-        if (!brands.includes(b)) brands.push(b);
-      }
+      brands = [...new Set(products.map((p) => p.brand))].sort((a, b) => a.localeCompare(b));
       if (state.brand && !brands.includes(state.brand)) state.brand = null;
     }
 
@@ -1679,7 +1509,7 @@
       }
 
       if (!state.brand) {
-        els.catalog.innerHTML = `<div class="empty-hint">Search for a product above, or select a brand.<br/>Catalog: ${products.length} items · Photos: ${photoCount()}</div>`;
+        els.catalog.innerHTML = `<div class="empty-hint">Search for a product above, or select a brand.<br/>Catalog: ${products.length} items</div>`;
         return;
       }
 
@@ -1708,28 +1538,6 @@
       const n = totalQty == null ? cartQtyTotal() : totalQty;
       els.cartBadge.textContent = String(n || 0);
       els.cartBadge.classList.toggle("empty", !n);
-    }
-
-    function catalogSignature(list) {
-      return (list || []).map((p) =>
-        [
-          p.docId || "",
-          p.brand || "",
-          p.name || "",
-          p.code || "",
-          p.price ?? "",
-          p.stock ?? "",
-          p.imageUrl || "",
-          p.upc || "",
-          p.sortOrder ?? ""
-        ].join("\t")
-      ).join("\n");
-    }
-
-    function catalogsEqual(a, b) {
-      if (a === b) return true;
-      if (!a || !b || a.length !== b.length) return false;
-      return catalogSignature(a) === catalogSignature(b);
     }
 
     function updateSummary() {
@@ -1915,25 +1723,6 @@
       } catch { /* ignore */ }
     }
 
-    function saveCache(list) {
-      try {
-        localStorage.setItem(CACHE_KEY, JSON.stringify({
-          savedAt: Date.now(),
-          products: list
-        }));
-      } catch { /* quota */ }
-    }
-
-    function loadCache() {
-      try {
-        const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
-        if (!cached || !Array.isArray(cached.products)) return null;
-        return cached;
-      } catch {
-        return null;
-      }
-    }
-
     function refresh() {
       renderBrandChips();
       renderCatalog();
@@ -1941,66 +1730,13 @@
       saveDraft();
     }
 
-    function photoCount() {
-      return products.filter((p) => p.imageUrl).length;
-    }
-
-    async function refreshDataQuiet() {
-      try {
-        const list = await loadProductsFromFirestore();
-        const changed = !catalogsEqual(products, list);
-        saveCache(list);
-        if (!changed) return;
-        products = list;
-        syncBrands();
-        refresh();
-        setStatus(`<span class="ok">Ready</span> · ${products.length} items · ${brands.length} brands · ${photoCount()} photos`);
-      } catch (err) {
-        console.warn("Background Firestore refresh failed", err);
-      }
-    }
-
-    async function loadFromFirebase(force) {
-      const cached = !force ? loadCache() : null;
-      const cacheAge = cached && cached.savedAt ? Date.now() - cached.savedAt : Infinity;
-      const cacheFresh = cacheAge < CACHE_MAX_AGE_MS;
-
-      if (cached && cached.products && cached.products.length) {
-        products = cached.products;
-        syncBrands();
-        refresh();
-        if (cacheFresh && !force) {
-          setStatus(`<span class="ok">Ready</span> · ${products.length} items · ${brands.length} brands · ${photoCount()} photos`);
-          refreshDataQuiet();
-          return;
-        }
-        setStatus(`<span class="ok">${UPDATE_MSG}</span>`);
-      } else {
-        els.catalog.innerHTML = `<div class="loading">${UPDATE_MSG}</div>`;
-        setStatus(UPDATE_MSG);
-      }
-
-      try {
-        const list = await loadProductsFromFirestore();
-        const changed = !catalogsEqual(products, list);
-        saveCache(list);
-        if (changed || !products.length) {
-          products = list;
-          syncBrands();
-          refresh();
-        }
-        setStatus(`<span class="ok">Ready</span> · ${products.length} items · ${brands.length} brands · ${photoCount()} photos`);
-        if (force) toast(`Loaded ${products.length} products · ${photoCount()} photos`);
-        if (!list.length) {
-          els.catalog.innerHTML = `<div class="empty-hint">Firestore에 상품이 없습니다.<br/>admin.html 에서 상품을 등록하거나 Firebase Console에서 <code>products</code> 컬렉션을 추가하세요.</div>`;
-        }
-      } catch (err) {
-        console.error(err);
-        if (!products.length) {
-          els.catalog.innerHTML = `<div class="empty-hint">Failed to load Firestore.<br/>로그인·Rules·Firestore 설정을 확인하세요.<br/><span class="err">${escapeHtml(err.message || err)}</span></div>`;
-        }
-        setStatus(`<span class="err">Load failed</span> · ${escapeHtml(err.message || "error")}`);
-        if (!products.length) toast("Firebase data load failed");
+    function loadCatalog() {
+      products = loadProducts();
+      syncBrands();
+      refresh();
+      setStatus(`<span class="ok">Ready</span> · ${products.length} items · ${brands.length} brands`);
+      if (!products.length) {
+        els.catalog.innerHTML = `<div class="empty-hint">상품이 없습니다. <code>products.js</code> 를 확인하세요.</div>`;
       }
     }
 
@@ -2175,21 +1911,6 @@
       toast("Cart cleared.");
     });
 
-    function authErrorMessage(err) {
-      const code = err && err.code;
-      if (code === "auth/invalid-email") return "이메일(ID) 형식이 올바르지 않습니다.";
-      if (code === "auth/user-not-found" || code === "auth/wrong-password" || code === "auth/invalid-credential") {
-        return "ID 또는 비밀번호가 올바르지 않습니다.";
-      }
-      if (code === "auth/too-many-requests") return "시도가 너무 많습니다. 잠시 후 다시 시도하세요.";
-      if (code === "auth/email-already-in-use") return "이미 등록된 ID입니다.";
-      if (code === "auth/weak-password") return "비밀번호는 6자 이상이어야 합니다.";
-      if (code === "auth/network-request-failed") return "네트워크 오류입니다. 인터넷 연결을 확인하세요.";
-      if (code === "auth/operation-not-allowed") return "Email/Password 로그인이 Firebase에서 꺼져 있습니다.";
-      if (code === "auth/invalid-api-key") return "firebase-config.js 의 API 키를 확인하세요.";
-      return (err && err.message) || "로그인에 실패했습니다.";
-    }
-
     function applyScannedSearch(code) {
       const trimmed = normalizeUpc(code);
       if (!trimmed) return;
@@ -2219,6 +1940,19 @@
         stockEl.textContent = String(product.stock);
         stockEl.classList.remove("out");
       }
+      if (els.scanInCartNote) {
+        if (existingQty > 0) {
+          els.scanInCartNote.textContent = `이미 Cart에 있음 · 현재 ${existingQty}개`;
+          els.scanInCartNote.classList.add("show");
+          toast(`이미 Cart에 있습니다 (현재 ${existingQty}개)`);
+        } else {
+          els.scanInCartNote.textContent = "";
+          els.scanInCartNote.classList.remove("show");
+        }
+      }
+      if (els.btnAddScanToCart) {
+        els.btnAddScanToCart.textContent = existingQty > 0 ? "Update Cart" : "Add to Cart";
+      }
       els.scanOrderQty.value = existingQty > 0 ? existingQty : 1;
       els.scanProductSheet.classList.add("open");
       els.scanProductSheet.setAttribute("aria-hidden", "false");
@@ -2235,6 +1969,11 @@
       els.scanProductSheet.classList.remove("open");
       els.scanProductSheet.setAttribute("aria-hidden", "true");
       pendingScanProduct = null;
+      if (els.scanInCartNote) {
+        els.scanInCartNote.textContent = "";
+        els.scanInCartNote.classList.remove("show");
+      }
+      if (els.btnAddScanToCart) els.btnAddScanToCart.textContent = "Add to Cart";
     }
 
     function addScannedProductToCart() {
@@ -2251,7 +1990,7 @@
       else toast("수량이 0이라 Cart에 담지 않았습니다.");
     }
 
-    /* ---------- Camera scan (same as admin.html) ---------- */
+    /* ---------- Camera scan ---------- */
 
     function initBarcodeDetector() {
       if (barcodeDetector || typeof BarcodeDetector === "undefined") return;
@@ -2576,116 +2315,8 @@
       }
     }
 
-    function showLoggedOut() {
-      stopCameraScan();
-      els.authGate.classList.remove("hidden");
-      els.appShell.classList.add("hidden");
-      els.authError.textContent = "";
-      if (dataTimer) {
-        clearInterval(dataTimer);
-        dataTimer = null;
-      }
-    }
-
-    function startApp() {
-      if (appStarted) {
-        refresh();
-        return;
-      }
-      appStarted = true;
-      loadDraft();
-      loadFromFirebase(false);
-      dataTimer = setInterval(refreshDataQuiet, DATA_REFRESH_MS);
-    }
-
-    function isAdminUser(user) {
-      const email = String((user && user.email) || "").trim().toLowerCase();
-      const list = (window.FIREBASE_ADMIN_EMAILS || []).map((e) => String(e).trim().toLowerCase());
-      return Boolean(email && list.includes(email));
-    }
-
-    function showLoggedIn(user) {
-      els.authGate.classList.add("hidden");
-      els.appShell.classList.remove("hidden");
-      els.authUserLabel.textContent = user.email || user.uid;
-      if (els.btnAdminLink) {
-        els.btnAdminLink.style.display = isAdminUser(user) ? "inline-flex" : "none";
-      }
-      startApp();
-    }
-
-    function initFirebaseAuth() {
-      const fb = window.FIREBASE_CONFIG || {};
-      if (!fb.apiKey || fb.apiKey.includes("PASTE_")) {
-        els.authError.textContent = "firebase-config.js 에 Firebase 설정값을 먼저 넣어 주세요.";
-        els.btnLogin.disabled = true;
-        els.btnSignup.disabled = true;
-        return;
-      }
-      if (!window.firebase) {
-        els.authError.textContent = "Firebase SDK를 불러오지 못했습니다.";
-        return;
-      }
-
-      firebase.initializeApp(fb);
-      auth = firebase.auth();
-      db = firebase.firestore();
-
-      if (window.FIREBASE_ALLOW_SIGNUP) {
-        els.btnSignup.style.display = "";
-      }
-
-      els.btnLogin.addEventListener("click", async () => {
-        const email = els.loginEmail.value.trim();
-        const password = els.loginPassword.value;
-        els.authError.textContent = "";
-        els.btnLogin.disabled = true;
-        try {
-          await auth.signInWithEmailAndPassword(email, password);
-        } catch (err) {
-          els.authError.textContent = authErrorMessage(err);
-        } finally {
-          els.btnLogin.disabled = false;
-        }
-      });
-
-      els.btnSignup.addEventListener("click", async () => {
-        const email = els.loginEmail.value.trim();
-        const password = els.loginPassword.value;
-        els.authError.textContent = "";
-        els.btnSignup.disabled = true;
-        try {
-          await auth.createUserWithEmailAndPassword(email, password);
-          toast("계정이 생성되었습니다.");
-        } catch (err) {
-          els.authError.textContent = authErrorMessage(err);
-        } finally {
-          els.btnSignup.disabled = false;
-        }
-      });
-
-      els.btnLogout.addEventListener("click", async () => {
-        try {
-          await auth.signOut();
-        } catch (err) {
-          toast(authErrorMessage(err));
-        }
-      });
-
-      els.loginPassword.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") els.btnLogin.click();
-      });
-      els.loginEmail.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") els.loginPassword.focus();
-      });
-
-      auth.onAuthStateChanged((user) => {
-        if (user) showLoggedIn(user);
-        else showLoggedOut();
-      });
-    }
-
-    initFirebaseAuth();
+    loadDraft();
+    loadCatalog();
   </script>
 </body>
 </html>
