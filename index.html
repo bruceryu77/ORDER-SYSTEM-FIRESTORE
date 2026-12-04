@@ -273,6 +273,7 @@
       word-break: break-word;
       line-height: 1.35;
     }
+    .cost { font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; line-height: 1.35; }
     .price { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; line-height: 1.35; }
     .stock { font-variant-numeric: tabular-nums; color: var(--muted); line-height: 1.35; }
     .stock.out { color: var(--warn); font-weight: 600; }
@@ -345,7 +346,7 @@
       tbody { display: grid; }
       tbody tr {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) auto;
         column-gap: 12px;
         align-items: start;
         padding: 16px 12px;
@@ -1353,6 +1354,7 @@
             brand: String(d.brand || "").trim() || name.split(/\s+/)[0].toUpperCase(),
             code: String(d.code || extractCode(name)),
             name,
+            cost: Number(d.cost) || 0,
             price: Number(d.price) || 0,
             stock: Number(d.stock) || 0,
             imageUrl: String(d.imageUrl || "").trim(),
@@ -1447,6 +1449,7 @@
               </div>
             </div>
           </td>
+          <td class="cost mobile-detail" data-label="Cost">${money(p.cost)}</td>
           <td class="price mobile-detail" data-label="Price">${money(p.price)}</td>
           <td class="stock mobile-detail ${stockClass}" data-label="Stock">${p.stock <= 0 ? "0 (Out of stock)" : p.stock}</td>
           <td class="qty-cell">
@@ -1475,7 +1478,7 @@
           </div>
           <table>
             <thead>
-              <tr><th>Description</th><th>Price</th><th>Stock</th><th>Order Qty</th></tr>
+              <tr><th>Description</th><th>Cost</th><th>Price</th><th>Stock</th><th>Order Qty</th></tr>
             </thead>
             <tbody>${list.map(renderOptionRow).join("")}</tbody>
           </table>
