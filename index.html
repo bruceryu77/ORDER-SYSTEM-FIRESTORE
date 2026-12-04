@@ -823,6 +823,16 @@
       color: var(--warn);
       border: 1px solid #e8c4bb;
     }
+    .import-box {
+      display: grid;
+      gap: 8px;
+      padding: 12px;
+      border: 1px dashed var(--accent);
+      border-radius: 10px;
+      background: #f3faf6;
+      font-size: 0.9rem;
+    }
+    .import-box p { margin: 0; }
     .add-admin-line span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .sheet {
       width: min(560px, 100%);
@@ -1218,6 +1228,10 @@
           <span id="addAdminLabel"></span>
           <button type="button" class="btn-secondary btn-sm" id="btnAdminLogout">Logout</button>
         </div>
+        <div class="import-box" id="importBox" hidden>
+          <p id="importText"></p>
+          <button type="button" class="btn-primary" id="btnImportBase">기존 상품 Firestore로 옮기기</button>
+        </div>
         <label class="field"><span>Barcode (UPC)</span>
           <div class="upc-row">
             <input type="text" id="addUpc" inputmode="numeric" autocomplete="off" />
@@ -1470,7 +1484,8 @@
     /* ---------- Catalog (products.js) ---------- */
 
     function loadProducts() {
-      const list = [...(window.PRODUCTS || []), ...addedProducts]
+      const base = hasImportedBase() ? [] : (window.PRODUCTS || []);
+      const list = [...base, ...addedProducts]
         .map((d, index) => {
           const name = String(d.name || "").trim();
           if (!name) return null;
@@ -2483,8 +2498,65 @@
       btnSaveItem: document.getElementById("btnSaveItem"),
       btnDeleteItem: document.getElementById("btnDeleteItem"),
       addItemTitle: document.getElementById("addItemTitle"),
+      importBox: document.getElementById("importBox"),
+      importText: document.getElementById("importText"),
+      btnImportBase: document.getElementById("btnImportBase"),
       brandList: document.getElementById("brandList")
     });
+
+    /** True once the products.js items have been copied into Firestore. */
+    function hasImportedBase() {
+      return addedProducts.some((d) => d.source === "products.js");
+    }
+
+    function updateImportBox() {
+      const baseCount = (window.PRODUCTS || []).length;
+      const show = adminMode && !editingDocId && baseCount > 0 && !hasImportedBase();
+      els.importBox.hidden = !show;
+      if (show) {
+        els.importText.textContent = `기존 상품 ${baseCount}개가 아직 products.js 파일에 있어 앱에서 수정·삭제할 수 없습니다. Firestore로 옮기면 모든 상품을 수정·삭제할 수 있습니다. (한 번만 하면 됩니다)`;
+      }
+    }
+
+    async function importBaseProducts() {
+      const base = window.PRODUCTS || [];
+      if (!base.length || hasImportedBase()) {
+        toast("이미 옮겨졌습니다.");
+        updateImportBox();
+        return;
+      }
+      if (!confirm(`기존 상품 ${base.length}개를 Firestore로 옮길까요?`)) return;
+      els.btnImportBase.disabled = true;
+      els.btnImportBase.textContent = "옮기는 중...";
+      const userEmail = (fbAuth.currentUser && fbAuth.currentUser.email) || "";
+      try {
+        const batch = fbDb.batch();
+        base.forEach((d, i) => {
+          const upc = normalizeUpc(d.upc);
+          const ref = addedCollection().doc(`p_${upc || i}`);
+          batch.set(ref, {
+            upc,
+            name: String(d.name || "").trim(),
+            brand: String(d.brand || "").trim(),
+            cost: Number(d.cost) || 0,
+            price: Number(d.price) || 0,
+            stock: Number(d.stock) || 0,
+            source: "products.js",
+            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            createdBy: userEmail
+          });
+        });
+        await batch.commit();
+        toast(`${base.length}개 상품을 옮겼습니다.`);
+      } catch (err) {
+        console.error(err);
+        els.addItemError.textContent = firebaseErrorMessage(err);
+      } finally {
+        els.btnImportBase.disabled = false;
+        els.btnImportBase.textContent = "기존 상품 Firestore로 옮기기";
+        updateImportBox();
+      }
+    }
 
     function isAdminUser(user) {
       const email = String((user && user.email) || "").trim().toLowerCase();
@@ -2513,6 +2585,7 @@
         adminMode = admin;
         renderCatalog();
       }
+      updateImportBox();
       if (user && !admin) {
         els.addLoginError.textContent = "이 계정은 상품 추가 권한이 없습니다.";
         fbAuth.signOut().catch(() => {});
@@ -2563,6 +2636,7 @@
       editingDocId = editing ? editing.docId : null;
       els.addItemTitle.textContent = editing ? "Edit Item" : "Add Item";
       els.btnDeleteItem.hidden = !editing;
+      updateImportBox();
       els.brandList.innerHTML = brands.map((b) => `<option value="${escapeHtml(b)}"></option>`).join("");
       els.addLoginError.textContent = "";
       els.addItemError.textContent = "";
@@ -2670,6 +2744,8 @@
         firebase.initializeApp(cfg);
         fbAuth = firebase.auth();
         fbDb = firebase.firestore();
+        // Keep a local copy so the catalog still shows when the network is slow/offline
+        fbDb.enablePersistence({ synchronizeTabs: true }).catch((err) => console.warn("Offline cache unavailable", err));
       } catch (err) {
         console.error(err);
         fbAuth = fbDb = null;
@@ -2680,6 +2756,7 @@
         (snap) => {
           addedProducts = snap.docs.map((doc) => ({ ...doc.data(), docId: doc.id }));
           loadCatalog();
+          updateImportBox();
         },
         (err) => console.warn("Could not load added items", err)
       );
@@ -2687,6 +2764,7 @@
 
     document.getElementById("btnOpenAddItem").addEventListener("click", () => openAddItemSheet());
     els.btnDeleteItem.addEventListener("click", deleteEditingItem);
+    els.btnImportBase.addEventListener("click", importBaseProducts);
     document.getElementById("btnCloseAddItem").addEventListener("click", closeAddItemSheet);
     document.getElementById("btnCancelAddItem").addEventListener("click", closeAddItemSheet);
     els.addItemSheet.addEventListener("click", (e) => {
