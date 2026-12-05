@@ -389,6 +389,7 @@
         <div class="topbar">
           <h2 style="margin:0;font-size:1.1rem;">등록된 상품</h2>
           <div class="btns">
+            <button type="button" class="secondary" id="btnDownloadXlsx">Download Excel</button>
             <button type="button" class="secondary" id="btnDownloadCsv">Download CSV</button>
             <button type="button" class="secondary" id="btnRefresh">Refresh</button>
           </div>
@@ -445,6 +446,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="firebase-config.js"></script>
   <script src="products.js"></script>
   <script>
@@ -474,6 +476,7 @@
       btnReset: document.getElementById("btnReset"),
       btnRefresh: document.getElementById("btnRefresh"),
       btnDownloadCsv: document.getElementById("btnDownloadCsv"),
+      btnDownloadXlsx: document.getElementById("btnDownloadXlsx"),
       btnScanUpc: document.getElementById("btnScanUpc"),
       searchInput: document.getElementById("searchInput"),
       brandSelect: document.getElementById("brandSelect"),
@@ -712,13 +715,8 @@
       return `"${text.replaceAll('"', '""')}"`;
     }
 
-    function downloadAllProductsCsv() {
-      if (!allProducts.length) {
-        alert("다운로드할 상품이 없습니다.");
-        return;
-      }
-
-      const rows = [
+    function productRows() {
+      return [
         ["name", "brand", "cost", "price", "stock", "UPC"],
         ...allProducts.map((p) => [
           p.name || "",
@@ -729,6 +727,45 @@
           normalizeUpc(p.upc)
         ])
       ];
+    }
+
+    function downloadAllProductsXlsx() {
+      if (!allProducts.length) {
+        alert("다운로드할 상품이 없습니다.");
+        return;
+      }
+      if (!window.XLSX) {
+        alert("Excel 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하거나 CSV로 받아주세요.");
+        return;
+      }
+      const rows = productRows();
+      const sheet = XLSX.utils.aoa_to_sheet(rows);
+      // UPC as text so Excel keeps leading zeros and does not show 1.23E+11
+      for (let r = 1; r < rows.length; r++) {
+        const ref = XLSX.utils.encode_cell({ r, c: 5 });
+        sheet[ref] = { t: "s", v: String(rows[r][5]) };
+      }
+      for (let r = 1; r < rows.length; r++) {
+        for (const c of [2, 3]) {
+          const cell = sheet[XLSX.utils.encode_cell({ r, c })];
+          if (cell) cell.z = "0.00";
+        }
+      }
+      sheet["!cols"] = [{ wch: 40 }, { wch: 18 }, { wch: 8 }, { wch: 8 }, { wch: 7 }, { wch: 16 }];
+      sheet["!autofilter"] = { ref: sheet["!ref"] };
+      const book = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(book, sheet, "Products");
+      const date = new Date().toISOString().slice(0, 10);
+      XLSX.writeFile(book, `products-${date}.xlsx`);
+    }
+
+    function downloadAllProductsCsv() {
+      if (!allProducts.length) {
+        alert("다운로드할 상품이 없습니다.");
+        return;
+      }
+
+      const rows = productRows();
       const csv = "\uFEFF" + rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
       const url = URL.createObjectURL(blob);
@@ -1207,6 +1244,7 @@
       els.btnReset.addEventListener("click", resetForm);
       els.btnRefresh.addEventListener("click", () => loadList());
       els.btnDownloadCsv.addEventListener("click", downloadAllProductsCsv);
+      els.btnDownloadXlsx.addEventListener("click", downloadAllProductsXlsx);
       els.searchInput.addEventListener("input", applySearch);
       if (els.brandSelect) {
         els.brandSelect.addEventListener("change", applySearch);
