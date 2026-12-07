@@ -446,7 +446,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <!-- xlsx-js-style: SheetJS fork that can write cell styles (borders, alignment, bold) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
   <script src="firebase-config.js"></script>
   <script src="products.js"></script>
   <script>
@@ -738,21 +739,40 @@
         alert("Excel 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하거나 CSV로 받아주세요.");
         return;
       }
-      const rows = productRows();
-      const sheet = XLSX.utils.aoa_to_sheet(rows);
-      // UPC as text so Excel keeps leading zeros and does not show 1.23E+11
-      for (let r = 1; r < rows.length; r++) {
-        const ref = XLSX.utils.encode_cell({ r, c: 5 });
-        sheet[ref] = { t: "s", v: String(rows[r][5]) };
-      }
-      for (let r = 1; r < rows.length; r++) {
-        for (const c of [2, 3]) {
-          const cell = sheet[XLSX.utils.encode_cell({ r, c })];
-          if (cell) cell.z = "0.00";
-        }
-      }
-      sheet["!cols"] = [{ wch: 40 }, { wch: 18 }, { wch: 8 }, { wch: 8 }, { wch: 7 }, { wch: 16 }];
-      sheet["!autofilter"] = { ref: sheet["!ref"] };
+      // Layout: NAME | BRAND | cost | stock | sub total (=cost*stock) | price | UPC, then a TOTAL row
+      const thin = { style: "thin", color: { rgb: "000000" } };
+      const border = { top: thin, bottom: thin, left: thin, right: thin };
+      const font = { name: "Calibri", sz: 12 };
+      const st = (align, extra = {}) => ({
+        font, border, ...(align ? { alignment: { horizontal: align } } : {}), ...extra
+      });
+      const headers = ["NAME", "BRAND", "cost", "stock", "sub total", "price", "UPC"];
+      const headerAlign = [null, "center", null, "center", "center", null, "center"];
+      const sheet = {};
+      const put = (r, c, cell) => { sheet[XLSX.utils.encode_cell({ r, c })] = cell; };
+      headers.forEach((h, c) => put(0, c, { t: "s", v: h, s: st(headerAlign[c]) }));
+      allProducts.forEach((p, i) => {
+        const r = i + 1;
+        const n = r + 1; // Excel row number
+        const cost = Number(p.cost) || 0;
+        const stock = Number(p.stock) || 0;
+        put(r, 0, { t: "s", v: p.name || "", s: st(null) });
+        put(r, 1, { t: "s", v: p.brand || "", s: st("center") });
+        put(r, 2, { t: "n", v: cost, z: "0.00", s: st(null, { numFmt: "0.00" }) });
+        put(r, 3, { t: "n", v: stock, s: st("center") });
+        put(r, 4, { t: "n", v: cost * stock, f: `C${n}*D${n}`, z: "0.00", s: st("center", { numFmt: "0.00" }) });
+        put(r, 5, { t: "n", v: Number(p.price) || 0, z: "0.00", s: st(null, { numFmt: "0.00" }) });
+        // UPC as text so Excel keeps leading zeros and does not show 1.23E+11
+        put(r, 6, { t: "s", v: String(normalizeUpc(p.upc)), s: st("right") });
+      });
+      const last = allProducts.length + 1; // last data row (Excel numbering)
+      const totalR = allProducts.length + 1; // 0-based index of TOTAL row
+      const grand = allProducts.reduce((sum, p) => sum + (Number(p.cost) || 0) * (Number(p.stock) || 0), 0);
+      put(totalR, 3, { t: "s", v: "TOTAL", s: { font: { ...font, bold: true } } });
+      put(totalR, 4, { t: "n", v: grand, f: `SUM(E2:E${last})`, z: "0.00", s: { font: { ...font, bold: true }, numFmt: "0.00" } });
+      sheet["!ref"] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: totalR, c: 6 } });
+      sheet["!cols"] = [{ wch: 46 }, { wch: 19 }, { wch: 8.6 }, { wch: 8.6 }, { wch: 8.6 }, { wch: 6.6 }, { wch: 16.75 }];
+      sheet["!autofilter"] = { ref: `A1:G${last}` };
       const book = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(book, sheet, "Products");
       const date = new Date().toISOString().slice(0, 10);
